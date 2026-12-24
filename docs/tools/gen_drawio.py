@@ -4,7 +4,7 @@ from xml.sax.saxutils import quoteattr, escape
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'detection-redesign.drawio'
 
-# Exact visual style from engin--main/docs/tools/gen_drawio.py (nrel-engine.drawio)
+# Visual style aligned with nrel-engine.drawio
 S = {
     'page': 'rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#F5F5F5;strokeColor=#9E9E9E;fontColor=#161616;',
     'hub': 'rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#F1FADF;strokeColor=#4C7A00;strokeWidth=2;fontColor=#161616;',
@@ -37,7 +37,7 @@ def label(t, s=''):
 
 
 class Page:
-    def __init__(self, name, pid, pw=1820, ph=980):
+    def __init__(self, name, pid, pw=1880, ph=980):
         self.name, self.pid, self.cells, self.n = name, pid, [], 0
         self.pw, self.ph = pw, ph
 
@@ -76,13 +76,13 @@ class Page:
 
 
 def draw_flows(p, flows, start_y=12, fn0=0):
-    NW, NH, DH, GAP = 185, 66, 98, 48
+    NW, NH, DH, GAP = 195, 68, 98, 46
     oy = start_y
     fn = fn0
     for name, note, nodes in flows:
         fn += 1
-        p.node('title', 20, oy, 1700, 34, '', raw=escape(f'Flow {fn}: {name}'))
-        p.node('note', 20, oy + 32, 1750, 36, '', raw=escape(note))
+        p.node('title', 20, oy, 1780, 34, '', raw=escape(f'Flow {fn}: {name}'))
+        p.node('note', 20, oy + 32, 1800, 36, '', raw=escape(note))
         MY = oy + 92 + (DH - NH) / 2
         BY = MY + NH + 90
         ids, cx = [], []
@@ -120,7 +120,7 @@ def draw_flows(p, flows, start_y=12, fn0=0):
                                extra=f'exitX=0.5;exitY=1;entryX={0.5 + off / NW};entryY=1;',
                                pts=[(cx[i], ly), (cx[to] + off, ly)])
         bottom = (BY + NH + 28 + depth * 22) if hasb else (MY + NH)
-        oy = bottom + 62
+        oy = bottom + 64
     p.ph = max(p.ph, int(oy + 40))
     return fn
 
@@ -128,31 +128,32 @@ def draw_flows(p, flows, start_y=12, fn0=0):
 pages = []
 
 # ==============================================================================
-# Page 1: UI Screen Map (engin--main Sidebar + 3-Pane Scene Editor + TM Sync)
+# Page 1: UI Screen Map (Top-Bar + Overlay Studio 3-Pane Editor + TM Sync)
 # ==============================================================================
-p = Page('1 UI map · Detection reDesign', 'ui', pw=1800, ph=920)
+p = Page('1 UI map · Detection reDesign', 'ui', pw=1860, ph=940)
 pages.append(p)
-p.node('title', 20, 12, 1300, 40, '', raw='NREL Detect (reDesign) · Top-Nav UI map + Overlay Studio 3-Pane Editor')
+p.node('title', 20, 12, 1450, 40, '', raw='NREL Detect (reDesign) · Top-Bar Navigation + Monitor Freeze-on-Edit + Overlay Studio Editor')
 
-W, H = 225, 62
-OY = 65
+W, H = 235, 64
+OY = 68
 B = {
     'tm':      ('ext',  20, 290, 'Tournament Manager', 'nrel-tournament.exe · เจ้าของ Assets'),
     'tma':     ('page', 20, 410, 'TM › Detection Asset', 'เพิ่ม/ลบ/แก้รูปฮีโร่ ไอเท็ม ตัวเลข'),
     'tmc':     ('live', 20, 170, 'TM › Match Controller', 'สั่ง Start / Stop / Scene / Roster'),
     'ipc':     ('ipc',  300, 290, 'Local File IPC', 'detect_command.json / detect_status.json'),
-    'mon':     ('hub',  580, 160, '1 · Monitor (Minimal Top-Bar)', 'ปุ่ม Start/Stop · Window/Video · Scene Auto'),
-    'sed':     ('hub',  580, 290, '2 · Scene Editor (Overlay Studio Style)', 'Layers ซ้าย · Canvas กลาง · Inspector ขวา'),
-    'det':     ('hub',  580, 420, '3 · Detected (Unified)', 'แทน Ban/Pick, Gameplay, Summary, Debug'),
-    'tmp':     ('win',  580, 550, '4 · TM Link & Assets', 'เช็กการผูก + เพิ่ม/ลบ Asset จาก TM'),
-    'json':    ('page', 580, 660, '5 · JSON · Log · ⚙ Settings', 'snapshot.json · Event Log · Thresholds'),
-    'lay':     ('win',  910, 220, 'Layer Tree (Left Pane)', '👁/🔒 · ลากย้ายข้าม Group · Multi-Select'),
-    'cv':      ('win',  910, 310, 'Canvas & Inspector', 'Marquee ลากคลุม · คีย์ลัด (V/O/N/T/Del) · Batch'),
-    'det_def': ('page', 910, 400, 'Default Scenes Section', 'Ban/Pick · Gameplay · Summary (Region Debug)'),
-    'det_cus': ('win',  910, 500, 'Added / Custom Scenes Section', 'แยกแสดง Scene ที่สร้างเพิ่มต่างหาก + Override'),
-    'snp':     ('ipc',  1240, 450, 'Live/snapshot.json', 'ส่งให้ Overlay Studio & Match Controller'),
-    'rm1':     ('cut',  910, 75, '✕ ตัดออก: Ban/Pick, Gameplay, Summary', 'รวมเข้าใน Detected Tab ทั้งหมดแล้ว'),
-    'rm2':     ('cut',  1240, 75, '✕ ตัดออก: Built-in Assets Tab', 'ย้ายไปผูกกับ Tournament Manager › Detection Asset'),
+    'mon':     ('hub',  580, 150, '1 · Monitor (Minimal Top-Bar)', 'Window / Video Mockup (.mp4) · 16:9 View-Only'),
+    'sed':     ('hub',  580, 285, '2 · Scene Editor (Overlay Studio)', 'ดึงภาพ Monitor · Auto-Freeze · Layers · Marquee'),
+    'det':     ('hub',  580, 420, '3 · Detected (Unified)', 'Default (19/125/54) + Added/Custom แยกหมวด'),
+    'tmp':     ('win',  580, 550, '4 · TM Link & Assets', 'ตรวจ Link + Teach Modal + เพิ่ม/ลบ Asset สด'),
+    'json':    ('page', 580, 665, '5 · JSON · Log · ⚙ Settings', '10-Player snapshot.json · Log · Thresholds'),
+    'lay':     ('win',  910, 215, 'Layer Tree (Left Pane)', '👁/🔒 · ลากข้าม Group · พับหมวด · ไม่มีปุ่มล่าง'),
+    'cv':      ('win',  910, 310, 'Canvas & Inspector', 'Marquee · 1:1 Circle · Undo/Redo · Drop-down'),
+    'det_def': ('page', 910, 405, 'Default Scenes (ครบทุกกล่องเดิม)', 'Ban/Pick (19) · Gameplay (125) · Summary (54)'),
+    'det_cus': ('win',  910, 505, 'Added / Custom Scenes Section', 'แสดงแยกต่างหาก + Override + Edit Layers'),
+    'tmd':     ('ipc',  910, 600, 'Teach to TM Crop Modal', 'ครอปภาพจริงจาก Canvas + เดา Top-K/Draft + Save'),
+    'snp':     ('ipc',  1245, 455, 'Live / Frozen snapshot.json', 'คงค่าเดิมขณะ Freeze และอัปเดตเมื่อ Resume'),
+    'rm1':     ('cut',  910, 75, '✕ ตัดออก: แท็บ Ban/Pick, Gameplay, Summary แยก', 'รวมเป็นตาราง Detected เดียว + แยก Default/Custom'),
+    'rm2':     ('cut',  1245, 75, '✕ ตัดออก: Built-in Assets Tab & ปุ่มซ้ำซ้อน', 'Asset ย้ายไป TM · เข้า Editor ผ่านแท็บบนทางเดียว'),
 }
 I = {k: p.node(v[0], v[1], v[2] + OY, W, H, v[3], v[4]) for k, v in B.items()}
 
@@ -161,86 +162,94 @@ p.edge(I['tma'], I['ipc'], 'load_project / reload_assets', 'b')
 p.edge(I['tm'],  I['tma'], '')
 p.edge(I['ipc'], I['mon'], 'ควบคุม + โหลดโปรไฟล์', 'b')
 p.edge(I['ipc'], I['tmp'], 'detect_status (<= 4s)', 'b')
+p.edge(I['mon'], I['sed'], 'จับเฟรมปัจจุบัน → Freeze & Edit', 'g')
+p.edge(I['sed'], I['mon'], 'Finish & Resume Detect', 'b', pts=[(560, 317 + OY), (560, 182 + OY)])
 p.edge(I['sed'], I['lay'], 'จัดการ Layer')
 p.edge(I['sed'], I['cv'],  'ปรับพิกัด & Rule')
-p.edge(I['sed'], I['det_cus'], '+ New Scene → แสดงแยกที่นี่', 'g', pts=[(845, 321 + OY), (845, 531 + OY)])
+p.edge(I['sed'], I['det_cus'], '+ New Scene → แสดงแยก', 'g', pts=[(845, 317 + OY), (845, 537 + OY)])
 p.edge(I['det'], I['det_def'], 'หมวด Scene เริ่มต้น')
 p.edge(I['det'], I['det_cus'], 'หมวด Scene ที่เพิ่มเอง', 'g')
-p.edge(I['det'], I['snp'], 'อัปเดตผลอ่าน + Override', 'b')
-p.edge(I['tmp'], I['sed'], 'Teach to TM / Sync', 'g', pts=[(692, 550 + OY), (540, 550 + OY), (540, 321 + OY)])
+p.edge(I['det'], I['tmd'], 'กด Teach to TM', 'b')
+p.edge(I['tmd'], I['tmp'], 'Confirm → reload_assets', 'g', pts=[(880, 632 + OY), (880, 582 + OY)])
+p.edge(I['det'], I['snp'], 'ค่าตรวจจับ + Override', 'b')
 
-# Legend
-lx, ly = 20, 810
+lx, ly = 20, 825
 for idx, (k, t) in enumerate([
-    ('hub',  'หน้าหลักใน Top Bar (NREL Detect)'),
-    ('page', 'หมวด Default / Settings / Log'),
-    ('win',  'Scene Editor Studio / Custom Scenes'),
-    ('ipc',  'ไฟล์สื่อสาร IPC JSON'),
-    ('ext',  'Tournament Manager (แอปหลัก)'),
-    ('cut',  'ฟังก์ชันเดิมที่ตัดออกใน reDesign'),
+    ('hub',  'แท็บหลักทั้งหมดรวมฝั่งซ้าย Top Bar'),
+    ('page', 'หมวด Default Scenes / Settings / Log'),
+    ('win',  'Scene Editor / Custom Scenes / TM Tools'),
+    ('ipc',  'IPC JSON / Teach Modal / snapshot.json'),
+    ('ext',  'Tournament Manager (แอปเจ้าของ Asset)'),
+    ('cut',  'ฟังก์ชันที่ลดรูป/ตัดออกใน reDesign'),
 ]):
-    p.node(k, lx + idx * 270, ly, 250, 44, t)
+    p.node(k, lx + idx * 290, ly, 270, 44, t)
 
 # ==============================================================================
-# Page 2: Flows · Scene Editor (3-Pane Studio + Layer Tree)
+# Page 2: Flows · Monitor Video Mockup & Freeze-on-Edit Workflow
 # ==============================================================================
-p2 = Page('2 Flows · Scene Editor & Layers', 'ed', pw=1960, ph=980)
+p2 = Page('2 Flows · Monitor & Freeze-on-Edit', 'mon', pw=1960, ph=980)
 pages.append(p2)
 fn = draw_flows(p2, [
-    ('จัดระเบียบและปรับแก้จุด Detection ผ่าน Layer Tree + Interactive Canvas',
-     'ออกแบบตาม Overlay Studio (engin--main): ซ้ายคือ Layer Tree (ซ่อน/ล็อก/ค้นหา/จัดกลุ่ม) · กลางคือ Canvas ลาก-ย่อขยายได้จริง · ขวาคือ Properties Inspector',
-     [('start', 'เปิดหน้า Scene Editor', 'เลือก Default หรือ Custom Scene'),
-      ('page', 'ค้นหา/กรองใน Layer Tree', 'กรอง All / Icon / Number / Text + System Boxes'),
-      ('win', 'ซ่อน 👁 หรือ ล็อก 🔒 Layer', 'ปิดกรอบอื่นที่บังอยู่เพื่อแก้เฉพาะจุดได้ง่าย'),
-      ('hub', 'ลาก-ย่อขยายบน Canvas หรือ วาดใหม่', 'เครื่องมือ Select (V) · Icon (O) · Number (N) · Text (T)'),
-      ('page', 'ปรับค่าใน Inspector ขวา', 'Output · Asset Group · Array Copies · Teach to TM'),
-      ('end', 'Save to TM Profile', 'บันทึก Layout & Regions กลับโปรไฟล์ของ TM')]),
+    ('Monitor แสดงภาพ / เล่น Video Mockup และดึงเฟรมเข้า Scene Editor',
+     'รองรับทั้ง Window Capture, Built-in Mockup Reel (Ban/Pick → Gameplay → Summary) และการอัปโหลดไฟล์ .mp4 / .webm พร้อมครอปเฟรมจริงเข้า Editor',
+     [('start', 'เปิด Monitor (Window / Video)', 'เลือกโหมด Window หรือ Video + อัปโหลด .mp4/.webm'),
+      ('page', 'ควบคุมและแสดงกรอบ Overlay', 'Play/Pause · -1s/+1s · Scrubber · 0.5x-4x'),
+      ('ipc', 'กดแท็บ Scene Editor ด้านบน', 'ทางเข้า Editor ทางเดียวจาก Top Bar'),
+      ('win', 'Capture เฟรมล่าสุดจาก Monitor', 'ดึงภาพนิ่งหรือเฟรม <video> ปัจจุบันผ่าน Canvas'),
+      ('end', 'แสดงเฟรม Monitor บน Canvas Editor', 'Use Monitor Frame เปิดอัตโนมัติ (วางกล่องได้ตรงจุด)')]),
 
-    ('สร้าง Scene ใหม่หรือ Duplicate เพื่อแสดงแยกในแท็บ Detected',
-     'สร้าง Custom Scene ใหม่ได้จาก + New Scene หรือ Duplicate จากฉากเดิม และอัปโหลดภาพหน้าจอตัวอย่างของตัวเองมาวางทาบได้',
-     [('start', 'กด + New Scene / Duplicate', 'ในแถบบนของ Scene Editor'),
-      ('page', 'ตั้งชื่อ Scene · Phase · Trigger', 'Image / Text / Regions / Manual'),
-      ('page', 'Upload Frame (ถ้ามีภาพใหม่)', 'ทาบกรอบบนภาพหน้าจอเกมจริง'),
-      ('win', 'เพิ่ม Layer & ตั้ง Output bind', 'เช่น custom.gold_diff หรือ custom.dragon_timer'),
-      ('ipc', 'Save to TM Profile', 'ส่งคำสั่งซิงก์โปรไฟล์เข้า TM'),
-      ('end', 'แสดงแยกใน Added / Custom Scenes', 'ดูผลอ่านได้ทันทีในแท็บ Detected')]),
+    ('หยุด Detect & Freeze ข้อมูลชั่วคราวขณะแก้ Scene → เริ่ม Detect ใหม่ทันที',
+     'เมื่อกดเข้า Scene Editor ระหว่างกำลัง Monitor ระบบจะหยุด Detect เองและเก็บค่า Detected + snapshot.json เดิมไว้ไม่ให้หาย จนกว่าจะกด Finish & Resume',
+     [('start', 'Monitor กำลังทำงาน (Running)', 'ตรวจจับส่งผลไป Detected และ snapshot.json สด'),
+      ('live', 'เข้า Scene Editor → Auto-Freeze', 'หยุด Detect · ขึ้นป้าย ❄ FROZEN · เก็บค่าเดิมไว้ทั้งหมด'),
+      ('win', 'แก้ไข Scene เดิมหรือ + New Scene', 'เพิ่ม/ลบกล่องได้อิสระโดยค่า JSON เก่าไม่โดนลบ'),
+      ('hub', 'กด Finish & Resume on Monitor', 'บันทึก Layout ใหม่ + ปลด Freeze + ตั้งเป็น Scene ล่าสุด'),
+      ('end', 'Detect สดต่อด้วย Scene ใหม่ทันที', 'Monitor, Detected และ snapshot.json อัปเดตผลใหม่')]),
 ])
 
 # ==============================================================================
-# Page 3: Flows · TM Link & Live Asset Sync
+# Page 3: Flows · Scene Editor Studio & Interactions
 # ==============================================================================
-p3 = Page('3 Flows · TM Link & Asset Sync', 'tm', pw=1920, ph=920)
+p3 = Page('3 Flows · Scene Editor & Layers', 'ed', pw=1960, ph=980)
 pages.append(p3)
 fn = draw_flows(p3, [
-    ('เช็กการผูกข้อมูลกับ Tournament Manager (ตัด Detection Asset ในตัวออก)',
-     'Detection ไม่เก็บ Asset ที่ติดมากับโปรแกรมแล้ว แต่ตรวจสอบสถานะการผูกกับ TM ตลอดเวลาผ่าน Header Pill และหน้า TM Link & Assets',
-     [('start', 'เปิด Detection Studio', 'ไม่มี asset ที่มากับตัวแอป'),
-      ('ipc', 'เช็ก detect_status & TM profile', 'ตรวจการเชื่อม IPC + ชื่อโปรไฟล์'),
-      ('dec', 'ผูกกับ TM แล้ว?', 'Linked / Mismatch / Unlinked', ('ผูกแล้ว ✓', 'ยังไม่ผูก / ไม่ตรง', 'err', 'แจ้งเตือนชัดเจน + ปุ่มแก้', 'แสดงแบนเนอร์ที่ Monitor และ [TM unlinked] ใน Detected', 1)),
-      ('hub', 'ซิงก์ Asset Groups จาก TM', 'pick · ban · item · digits · result'),
-      ('end', 'สถานะสีเขียว “TM Linked”', 'พร้อมตรวจจับและแสดงจำนวน refs ที่ซิงก์')]),
-
-    ('เพิ่ม / ลบ Asset จากฝั่ง Tournament Manager → Detection อัปเดตตามทันที',
-     'ในหน้า TM Link & Assets สามารถจำลองเพิ่มรูป (หรือ Teach จาก Region ที่ขึ้น ?), ลบรูป หรือสร้างทัวร์นาเมนต์ใหม่ เพื่อดูผลใน Monitor & Detected แบบเรียลไทม์',
-     [('start', 'TM › Detection Asset (หรือ Teach)', 'เพิ่มรูปใหม่ / ลบรูป / สลับทัวร์ฯ'),
-      ('ipc', 'ส่ง command: reload_assets', 'อัปเดตคลัง Asset ที่ซิงก์ใน Detection'),
-      ('hub', 'ประเมิน Region ใหม่ทันที', 'รูปที่เพิ่มจับเจอทันที / รูปที่ลบเปลี่ยนเป็น ?'),
-      ('end', 'อัปเดต Monitor, Detected, JSON & Log', 'บันทึกเหตุการณ์ TM Sync ลง Log อัตโนมัติ')]),
+    ('ออกแบบ 3-Pane Scene Editor + Layer Drag & Drop + Multi-Select + Shortcuts',
+     'ซ้าย: Layers (พับ Group, 👁/🔒, ลากย้ายข้าม Group) · กลาง: Marquee ลากคลุมหลายกล่อง + วงกลม 1:1 แท้ · ขวา: Single/Multi Inspector + Undo/Redo',
+     [('start', 'เลือกกล่องเดี่ยวหรือลาก Marquee', 'คลิกกล่องไม่หลุดตอนปล่อย · Shift/Ctrl เลือกเพิ่ม'),
+      ('page', 'จัดการหมวดใน Layer Tree', 'ลากเมาส์ย้ายกล่องข้าม Group หรือกด +📁 สร้าง Group ใหม่'),
+      ('win', 'วาดหรือย่อ/ขยาย (วงกลม 1:1 แท้)', 'Icon เป็นวงกลมสมบูรณ์เสมอ ไม่ยืดเป็นสี่เหลี่ยมมน'),
+      ('hub', 'คีย์ลัดครบชุด & Batch Inspector', 'Ctrl+Z/Y (Undo/Redo) · Ctrl+C/V/D · Arrows · Del · ?'),
+      ('ipc', 'Property Dropdown ครบทุก Group', 'แสดงทุก Layer Group ใน Scene ผ่าน <select> โดยไม่ถูกกรอง'),
+      ('end', 'Save to TM หรือ Finish & Detect', 'บันทึกเข้าโปรไฟล์ TM หรือเริ่มตรวจจับต่อทันที')]),
 ], fn0=fn)
 
 # ==============================================================================
-# Page 4: Flows · Unified Detected Tab & Core Pipeline
+# Page 4: Flows · TM Link, Teach to TM Modal & Unified Detected
 # ==============================================================================
-p4 = Page('4 Flows · Detected Tab & Core Engine', 'det', pw=1920, ph=920)
+p4 = Page('4 Flows · TM Link, Teach & Detected', 'tm', pw=1960, ph=1020)
 pages.append(p4)
 fn = draw_flows(p4, [
-    ('ตรวจสอบข้อมูลที่ตรวจจับได้ทั้งหมดในแท็บ Detected + Override สด',
-     'แทน 4 แท็บเดิม (Ban/Pick, Gameplay, Summary, Region Debug) ด้วยตาราง Region Debug เดียวที่แยก Default Scenes vs Added/Custom Scenes พร้อม Override & Teach to TM',
-     [('start', 'เปิดแท็บ Detected', 'เห็น Trigger ของทุก Scene'),
-      ('page', 'กรอง Scope / สถานะ / ค้นหา', 'All / Default / Added · Matched / ? / Empty'),
-      ('dec', 'แยกหมวดแสดงผล', 'Default vs Custom', ('Default Scenes (3)', 'Added / Custom Scenes', 'win', 'หมวด ADDED / CUSTOM SCENES', 'แยกการ์ดและป้ายกำกับชัดเจนไม่ปะปน', None)),
-      ('hub', 'ตรวจสอบคะแนน & รายละเอียด', 'ดูรูป Thumbnail · Top-3 · Offset · Cache'),
-      ('end', 'Override / Teach to TM / Edit Layer', 'แก้ค่าเฉพาะจุดหรือกระโดดไปแก้ใน Scene Editor ได้ทันที')]),
+    ('เช็กการผูก Tournament Manager & ซิงก์ Asset แบบ Live',
+     'ตัด Built-in Detection Asset ออกถาวร — ตรวจสถานะ Linked / Mismatch / Unlinked และซิงก์เมื่อ TM เพิ่ม/ลบ/สลับโปรไฟล์ทัวร์นาเมนต์',
+     [('start', 'ตรวจสอบสถานะ TM Link', 'แสดง Badge สีที่ Top Bar และหน้า TM Link & Assets'),
+      ('dec', 'เชื่อมต่อกับ TM ตรงโปรไฟล์?', 'Linked / Mismatch / Unlinked', ('Linked ✓', 'Mismatch / Unlinked', 'err', 'แจ้งแบนเนอร์ชัดเจน + ปุ่มตรวจสอบ', 'ขึ้นเตือนบน Monitor และระบุ [TM unlinked] ใน Detected', 0)),
+      ('ipc', 'TM เพิ่ม / ลบ Asset → reload_assets', 'จำลองเพิ่ม ลบ หรือ Restore Asset ในคลัง TM'),
+      ('end', 'อัปเดตผล Detect ทุกหน้าทันที', 'Monitor, Detected (19/125/54) และ JSON สะท้อนผลทันที')]),
+
+    ('Teach to TM แบบ Operator ยืนยันชื่อจากภาพ Crop จริง',
+     'เมื่อพบกล่อง ? (เช่น Helen 0.49 margin ไม่ผ่านเกณฑ์) Operator เปิด Crop Modal เพื่อตรวจสอบภาพครอปจริงเทียบกับชื่อก่อนบันทึกลง TM',
+     [('start', 'กด Teach to TM ใน Detected หรือ Editor', 'เปิด Teach Region Crop Modal พร้อมภาพครอปจริงจาก Canvas'),
+      ('hub', 'ดูค่าแนะนำจาก 3 แหล่งอัตโนมัติ', '1) Top-K Details · 2) รายชื่อ Draft Ban/Pick · 3) Override'),
+      ('page', 'เลือก/ค้นหาชื่อ + ตั้ง Reference Label', 'ตรวจสอบภาพครอปซ้ายเทียบไอคอนขวาให้ตรงตัวจริง'),
+      ('ipc', 'Confirm & Save to TM › Asset', 'ส่งเพิ่มเข้าคลัง TM พร้อมทริกเกอร์ reload_assets'),
+      ('end', 'กล่องเปลี่ยนจาก ? เป็น Matched', 'เช่น blue1_hero 0.49 → Helen 0.96 ทันที')]),
+
+    ('ตรวจสอบผลครบทุก Default Scene (19 / 125 / 54) และ Custom Scenes ใน Detected',
+     'แทน 4 แท็บเดิมด้วยตาราง Detected เดียว แสดงทั้ง Ban/Pick (19), Gameplay (125 รวม 60 ไอเท็ม/Spells), Summary (54) แยกจาก Custom Scenes พร้อม 10-Player JSON',
+     [('start', 'เปิดแท็บ Detected', 'แบ่งกลุ่ม Default Scenes vs Added / Custom Scenes'),
+      ('page', 'กรอง Scope / สถานะ / ค้นหา', 'ดู Thumbnail ฮีโร่/ไอเท็ม คะแนน และ Offset ครบทุกช่อง'),
+      ('win', 'Override สด หรือกด Edit Layers', 'แก้ไขค่าออก JSON ชั่วคราว หรือไปแก้พิกัดใน Editor'),
+      ('end', 'Export Atomic snapshot.json (10 ผู้เล่น)', 'ส่งออก hero, kda, gold, 6 items, rating, bans, summary')]),
 ], fn0=fn)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

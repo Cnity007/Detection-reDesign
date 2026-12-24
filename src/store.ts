@@ -1163,10 +1163,46 @@ function buildLiveSnapshotJson() {
   }
   const gp = store.scenes.find(s => s.id === 'gameplay')!;
   const gpResolved = gp.regions.map(r => evaluateRegion(r, gp.id));
-  const findRead = (out: string) => {
-    const f = gpResolved.find(x => x.region.output === out);
+  const sum = store.scenes.find(s => s.id === 'summary');
+  const sumResolved = sum ? sum.regions.map(r => evaluateRegion(r, sum.id)) : [];
+  const bp = store.scenes.find(s => s.id === 'banpick');
+  const bpResolved = bp ? bp.regions.map(r => evaluateRegion(r, bp.id)) : [];
+
+  const findReadFrom = (list: ResolvedRegion[], out: string) => {
+    const f = list.find(x => x.region.output === out);
     return f && (f.status === 'ok' || f.status === 'override') ? f.reads : '';
   };
+
+  const slots = [
+    ...Array.from({ length: 5 }, (_, i) => ({ pid: i + 1, team: 'blue' as const, slot: `blue${i + 1}` })),
+    ...Array.from({ length: 5 }, (_, i) => ({ pid: i + 6, team: 'red' as const, slot: `red${i + 1}` })),
+  ];
+
+  const players = slots.map(({ pid, team, slot }) => {
+    const kdaRaw = findReadFrom(gpResolved, `player.${slot}.kda`);
+    const parts = kdaRaw.split('/').map(s => parseInt(s.trim(), 10) || 0);
+    const gold = parseInt(findReadFrom(gpResolved, `player.${slot}.gold`), 10) || 0;
+    const respawnStr = findReadFrom(gpResolved, `player.${slot}.respawn`);
+    const items = Array.from({ length: 6 }, (_, i) => {
+      const it = findReadFrom(gpResolved, `player.${slot}.items.${i}`);
+      return it || null;
+    });
+    return {
+      player_id: pid,
+      slot,
+      team,
+      hero: findReadFrom(gpResolved, `player.${slot}.hero`) || findReadFrom(bpResolved, `player.${slot}.hero`),
+      kda: { kills: parts[0] ?? 0, deaths: parts[1] ?? 0, assists: parts[2] ?? 0 },
+      gold,
+      alive: !respawnStr,
+      ...(respawnStr ? { respawn_timer: parseInt(respawnStr, 10) || 0 } : {}),
+      items,
+      rating: findReadFrom(sumResolved, `player.${slot}.rating`),
+    };
+  });
+
+  const blueGold = players.filter(p => p.team === 'blue').reduce((a, p) => a + p.gold, 0);
+  const redGold = players.filter(p => p.team === 'red').reduce((a, p) => a + p.gold, 0);
 
   return {
     match_id: store.matchId,
@@ -1181,51 +1217,37 @@ function buildLiveSnapshotJson() {
       last_sync_at: store.tmLastSyncAt,
     },
     timestamp: new Date().toISOString(),
-    duration_seconds: 357,
+    duration_seconds: 405,
+    banned_heroes: [
+      findReadFrom(bpResolved, 'ban.blue1'),
+      findReadFrom(bpResolved, 'ban.blue2'),
+      findReadFrom(bpResolved, 'ban.blue3'),
+      findReadFrom(bpResolved, 'ban.blue4'),
+      findReadFrom(bpResolved, 'ban.red1'),
+      findReadFrom(bpResolved, 'ban.red2'),
+      findReadFrom(bpResolved, 'ban.red3'),
+      findReadFrom(bpResolved, 'ban.red4'),
+    ],
     active_scene_readings: resolved.map(x => ({
       id: x.region.id,
       output: x.region.output,
       reads: x.reads,
       score: x.score,
     })),
-    players: [
-      {
-        player_id: 1,
-        slot: 'blue1',
-        team: 'blue',
-        hero: findRead('player.blue1.hero'),
-        kda: { kills: 0, deaths: 0, assists: 2 },
-        gold: 2570,
-        items: [findRead('player.blue1.items.0') || null, findRead('player.blue1.items.1') || null],
-      },
-      {
-        player_id: 2,
-        slot: 'blue2',
-        team: 'blue',
-        hero: findRead('player.blue2.hero'),
-        kda: { kills: 2, deaths: 2, assists: 0 },
-        gold: 2942,
-      },
-      {
-        player_id: 4,
-        slot: 'blue4',
-        team: 'blue',
-        hero: findRead('player.blue4.hero'),
-        kda: { kills: 1, deaths: 0, assists: 1 },
-        gold: 3346,
-      },
-      {
-        player_id: 6,
-        slot: 'red1',
-        team: 'red',
-        hero: findRead('player.red1.hero'),
-        kda: { kills: 0, deaths: 1, assists: 3 },
-        gold: 2822,
-      },
-    ],
+    players,
     team_summary: {
-      blue: { kills: 7, gold: 16300 },
-      red: { kills: 6, gold: 16300 },
+      blue: {
+        kills: parseInt(findReadFrom(gpResolved, 'team.blue.kills'), 10) || 9,
+        towers: parseInt(findReadFrom(gpResolved, 'team.blue.towers'), 10) || 1,
+        gold: blueGold,
+        result: findReadFrom(sumResolved, 'team.blue.result') || 'lose',
+      },
+      red: {
+        kills: parseInt(findReadFrom(gpResolved, 'team.red.kills'), 10) || 6,
+        towers: parseInt(findReadFrom(gpResolved, 'team.red.towers'), 10) || 2,
+        gold: redGold,
+        result: findReadFrom(sumResolved, 'team.red.result') || 'win',
+      },
     },
     custom: customObj,
     detector: {

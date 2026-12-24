@@ -132,6 +132,7 @@ export function SceneEditorPage() {
   const [extraGroups, setExtraGroups] = useState<string[]>([]);
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [batchGroup, setBatchGroup] = useState('');
   const [batchCustomGroupOpen, setBatchCustomGroupOpen] = useState(false);
   const [batchCustomGroup, setBatchCustomGroup] = useState('');
@@ -1153,18 +1154,27 @@ export function SceneEditorPage() {
             {groupNames.map(gname => {
               const rows = visibleLayers.filter(r => (r.layerGroup || 'General') === gname);
               const groupHover = dropTarget?.kind === 'group' && dropTarget.group === gname;
+              const isCollapsed = !!collapsedGroups[gname];
               return (
                 <div key={gname} className="lt-group">
                   <div
                     className={`lt-ghdr droppable ${groupHover ? 'drop-over' : ''}`}
-                    title="Drop dragged layer(s) here to move into this group"
+                    style={{ cursor: 'pointer' }}
+                    title="Click to collapse/expand · Drop dragged layer(s) here to move into group"
+                    onClick={() =>
+                      setCollapsedGroups(prev => ({ ...prev, [gname]: !prev[gname] }))
+                    }
                     onDragOver={e => onGroupDragOver(e, gname)}
                     onDrop={onLayerDrop}
                   >
-                    <span>{gname}</span>
+                    <span>
+                      {isCollapsed ? '▸ ' : '▾ '}
+                      {gname}
+                    </span>
                     <small>{rows.length === 0 ? 'Drop here' : rows.length}</small>
                   </div>
-                  {rows.map(r => {
+                  {!isCollapsed &&
+                    rows.map(r => {
                     const res = evaluateRegion(r, sc.id);
                     const on = selectedIds.includes(r.id);
                     const vis = r.visible !== false;
