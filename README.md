@@ -1,75 +1,42 @@
-# NREL Detect (Detection Studio · reDesign) — Interactive Prototype
+# NREL Detect (Detection Studio · reDesign Prototype)
 
-Clickable UX/UI prototype for the redesigned **Detection Studio (`NREL Detect`)**, designed to pair seamlessly with **Tournament Manager (`NREL Engine`)** and **Overlay Studio** (`engin--main`).
-
-Built with **React 19 + TypeScript + Vite**, configured with relative paths (`base: './'`) and GitHub Actions deployment for instant **GitHub Pages** hosting.
+Interactive UX/UI prototype for the redesigned **Detection Studio (`NREL Detect`)**, designed to integrate cleanly with **Tournament Manager (`NREL Engine`)** and **Overlay Studio**.
 
 ---
 
-## Features You Can Test in This Prototype
+## Overview
 
-1. **Unified Top Navigation + Viewport-Fitted Dark UI**
-   - Top horizontal navigation bar (`Monitor`, `Scene Editor`, `Detected`, `TM Link & Assets`, `JSON Output`, `Log`, `⚙ Settings`) unified on the left, with real-time **Active / Frozen Scene** and **Tournament Manager Link** status pills on the right.
+This prototype demonstrates how the Detection workflow is streamlined compared to the legacy `rovdetect` client:
 
-2. **Minimalist `Monitor` + Video Mockup Player**
-   - Clean 16:9 stage with essential controls (`Start/Stop`, `Window`/`Video`, `Scene`, `Feed`, `Overlay`, `Publish`).
-   - Switch to **`Video`** mode to scrub/play the built-in **Mockup Gameplay Reel** (`Ban/Pick` → `Gameplay` → `Summary`) or load your own local `.mp4` / `.webm` footage (`📹 Load Video…`).
-
-3. **Auto-Freeze While Editing & Instant Resume (`Edit-While-Monitoring`)**
-   - Clicking **`Scene Editor`** while detection is running automatically pauses detection (`❄ FROZEN (Edit)`), preserves prior `Detected` readings and `snapshot.json`, and pulls Monitor's **exact current screen or `<video>` frame** onto the Scene Editor canvas (`Use Monitor Frame`).
-   - Click **`▶ Finish & Detect`** / **`▶ Finish & Resume on Monitor`** to resume live detection with your updated or newly created scene immediately.
-
-4. **Redesigned 3-Pane `Scene Editor` (Overlay Studio Style)**
-   - **Left (`LAYERS`)**: Collapsible layer groups, search & kind filters (`All`/`Icon`/`Number`/`Text`), `👁` Visibility & `🔒` Lock per layer, `+📁` New Group, and **mouse Drag & Drop** across groups/stack order.
-   - **Center (`Canvas`)**: Click-persistent boxes, **Marquee drag multi-select**, **1:1 true Circle lock** (never stretches into rounded rectangles), draw tools (`Select [V]`, `+ Icon [O/I]`, `+ Number [N]`, `+ Text [T]`), and `?` Shortcuts cheatsheet (**`Ctrl+Z`/`Ctrl+Y` Undo/Redo**, **`Ctrl+C`/`Ctrl+V`**, **`Ctrl+D`**, **`Ctrl+A`**, **`Arrows`**, **`Delete`**).
-   - **Right (`Inspector`)**: Single-region live preview + Transform/Rules + Array Copies, complete `<select>` dropdowns for all Layer Groups, plus **Multi-Selection batch tools** (Batch Move Group, Align Left/Center/Top/Middle, Duplicate/Delete All).
-
-5. **Full Default Scenes + Unified `Detected` Tab + 10-Player JSON**
-   - Complete original default region sets: **`Ban / Pick` (`19`)**, **`Gameplay (Battle Stats)` (`125` — all 10 players × hero, spell, rune, respawn, KDA, gold, 6 item slots + HUD)**, **`Summary` (`54` — all 10 players + MVP badges)**.
-   - Separate sections for **Default Scenes** vs **Added / Custom Scenes**, inline **Override**, and dynamic **10-player `snapshot.json`** viewer.
-
-6. **Tournament Manager Ownership & Operator-Confirmed `Teach to TM`**
-   - Bundled local `Assets` removed; simulates TM IPC link (`Linked` / `Mismatch` / `Unlinked`), tournament switching, and live asset Add/Delete.
-   - Clicking **`Teach to TM`** opens a Crop Confirmation Modal showing the actual region crop from the canvas alongside 3 smart candidate suggestions (Top-K score details, Ban/Pick drafted roster, Override) before saving to TM.
+- **Unified Top Navigation Bar**: All main views (`Monitor`, `Scene Editor`, `Detected`, `TM Link & Assets`, `JSON Output`, `Log`, `⚙ Settings`) sit cleanly in a single top-left bar, with live **Active / Frozen Scene** and **Tournament Manager Link** status pills on the right.
+- **Asset Ownership in Tournament Manager**: Bundled local `Assets` are removed from Detection. Assets (`pick`, `ban`, `item`, `digits`, `result`) are synced from Tournament Manager, with explicit link checks (`Linked`, `Mismatch`, `Unlinked`) and live reload simulation.
+- **Unified `Detected` Tab**: Replaces the separate `Ban/Pick`, `Gameplay`, `Summary`, and `Region Debug` tabs with a single Region Debug view that clearly separates **Default Scenes** (`19 / 125 / 54` regions) from **Added / Custom Scenes**.
+- **Safe Edit-While-Monitoring (`Auto-Freeze`)**: Entering `Scene Editor` while Detection is running automatically pauses detection, freezes the last valid `Detected` & `snapshot.json` readings, and pulls Monitor's live screen or video frame onto the editor canvas.
 
 ---
 
-## Documentation Inside This Folder
+## Interactive Features to Try
 
-- **[`SYSTEM-DOC.md`](./SYSTEM-DOC.md)** — Complete specification, comparison table (`Old` vs `reDesign`), region inventory, and system flow summary (Thai).
-- **[`docs/detection-redesign.drawio`](./docs/detection-redesign.drawio)** — 4-page interactive architecture & flow diagram (UI Map, Monitor & Freeze-on-Edit Flow, Scene Editor & Layers Flow, TM Link / Teach to TM / Detected Flow). Generated via [`docs/tools/gen_drawio.py`](./docs/tools/gen_drawio.py).
+### 1. `Monitor` (Minimal Live View & Video Mockup)
+- Toggle between **`Window`** and **`Video`** sources, force a **`Scene`**, or switch preview **`Feed`**.
+- In **`Video`** mode, play/pause, step `-1s` / `+1s`, drag the **Timeline Scrubber**, change playback speed (`0.5x`–`4x`), or click **`📹 Load Video…`** to test with your own `.mp4` / `.webm` gameplay footage.
+- Toggle **`Overlay`** to preview all detection boxes live (`19` Ban/Pick, `125` Gameplay, `54` Summary).
+
+### 2. `Scene Editor` (3-Pane Studio)
+- **Auto-Capture from Monitor**: Automatically loads the scene and exact frame/video moment Monitor was capturing (`Use Monitor Frame`).
+- **Left Pane (`LAYERS`)**: Collapsible layer groups, search and filter (`All` / `Icon` / `Number` / `Text`), `👁` Show/Hide and `🔒` Lock/Unlock, `+📁` New Group, and **mouse Drag & Drop** to move layers between groups or reorder.
+- **Center (`Interactive Canvas`)**: Persistent box selection on click, **Marquee drag** to select multiple boxes, locked **1:1 Circle** aspect ratio for Icon circles, draw tools (`Select [V]`, `+ Icon [O/I]`, `+ Number [N]`, `+ Text [T]`), and **`?` Keyboard Shortcuts** (`Ctrl+Z`/`Ctrl+Y` Undo/Redo, `Ctrl+C`/`Ctrl+V`, `Ctrl+D`, `Ctrl+A`, `Arrows`, `Delete`).
+- **Right Pane (`Inspector`)**: Live region reading, complete `Layer Group` dropdown across all scene groups, transform coordinates, detection rules, **Make Array Copies**, plus **Multi-Selection batch tools** (Batch Group Move, Align Left/Center/Top/Middle, Duplicate/Delete All).
+- Click **`▶ Finish & Detect`** / **`▶ Finish & Resume on Monitor`** to resume live detection immediately with your updated or newly created scene.
+
+### 3. `Detected`, `Teach to TM` & `TM Link & Assets`
+- **Full Default Region Coverage**: Inspect all `19` Ban/Pick regions, `125` Gameplay regions (all 10 players × hero, enchantment, spell, respawn, KDA, gold, and 6 item slots + HUD), and `54` Summary regions.
+- **Operator-Confirmed `Teach to TM`**: Click **`Teach to TM`** on `?` (`blue1_hero` at `0.49`) to inspect the **actual cropped frame preview** alongside smart candidate suggestions (Top-K score guesses, Ban/Pick drafted roster, Override) before saving to Tournament Manager.
+- **Simulate TM Changes**: On **`TM Link & Assets`**, switch link states (`Linked` / `Mismatch` / `Unlinked`), switch/create tournaments, add new assets with images, or delete heroes/items (`×`) to see Detection update live across `Monitor`, `Detected`, `JSON Output`, and `Log`.
 
 ---
 
-## Run Locally
+## Included Documentation
 
-Needs [Node.js](https://nodejs.org) (`v20+` recommended):
-
-```bash
-npm install
-npm run build
-npm run preview
-```
-
-Or double-click `start-prototype.bat` on Windows.
-
----
-
-## Publish on GitHub Pages (Step-by-Step)
-
-This folder is already pre-configured for GitHub Pages:
-- [`vite.config.mts`](./vite.config.mts) sets `base: './'` so assets resolve cleanly under `https://<username>.github.io/<repo>/`.
-- [`public/.nojekyll`](./public/.nojekyll) disables Jekyll filtering.
-- [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) automatically builds and deploys `dist/` on push to `main` or `master`.
-
-To publish:
-1. Create a new repository on GitHub and push the contents of this `Detection reDesign` folder to `main`:
-   ```bash
-   git add .
-   git commit -m "Ready Detection reDesign prototype for GitHub Pages"
-   git branch -M main
-   git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPO>.git
-   git push -u origin main
-   ```
-2. On GitHub, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Wait ~1 minute for the **Deploy NREL Detect Prototype to GitHub Pages** workflow to finish — your playable prototype URL will be live!
+- **[`SYSTEM-DOC.md`](./SYSTEM-DOC.md)** — Detailed specification, feature comparison table (`Old` vs `reDesign`), region inventory, and system flows (Thai).
+- **[`docs/detection-redesign.drawio`](./docs/detection-redesign.drawio)** — 4-page interactive flow diagram (`UI Map`, `Monitor & Freeze-on-Edit`, `Scene Editor & Layers`, `TM Link / Teach to TM / Detected`).
